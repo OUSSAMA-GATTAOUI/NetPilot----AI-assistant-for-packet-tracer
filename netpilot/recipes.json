@@ -1,0 +1,1837 @@
+[
+ {
+  "name": "hostname",
+  "title": "Device name",
+  "category": "basics",
+  "device": "any",
+  "keywords": [
+   "hostname",
+   "nom de l'équipement"
+  ],
+  "params": [
+   {
+    "name": "name",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "hostname {name}"
+  ],
+  "check": {
+   "cmd": "show running-config | include hostname",
+   "expect": "hostname {name}"
+  },
+  "undo": [
+   "hostname Device"
+  ],
+  "explain": "Gives the device a name that appears in the CLI prompt."
+ },
+ {
+  "name": "banner_motd",
+  "title": "Login banner",
+  "category": "basics",
+  "device": "any",
+  "keywords": [
+   "banner",
+   "motd",
+   "bannière"
+  ],
+  "params": [
+   {
+    "name": "text",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "banner motd #{text}#"
+  ],
+  "check": {
+   "cmd": "show running-config | include banner",
+   "expect": "banner motd"
+  },
+  "undo": [
+   "no banner motd"
+  ],
+  "explain": "Message shown before login."
+ },
+ {
+  "name": "enable_secret",
+  "title": "Privileged mode password (encrypted)",
+  "category": "basics",
+  "device": "any",
+  "keywords": [
+   "enable secret",
+   "mot de passe enable"
+  ],
+  "params": [
+   {
+    "name": "password",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "enable secret {password}"
+  ],
+  "check": {
+   "cmd": "show running-config | include enable",
+   "expect": "enable secret"
+  },
+  "undo": [
+   "no enable secret"
+  ],
+  "explain": "Protects privileged EXEC mode, stored encrypted."
+ },
+ {
+  "name": "console_password",
+  "title": "Console password",
+  "category": "basics",
+  "device": "any",
+  "keywords": [
+   "console",
+   "mot de passe console"
+  ],
+  "params": [
+   {
+    "name": "password",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "line console 0",
+   "password {password}",
+   "login",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show running-config | section line con",
+   "expect": "password"
+  },
+  "undo": [
+   "line console 0",
+   "no password",
+   "no login",
+   "exit"
+  ],
+  "explain": "Protects the console line."
+ },
+ {
+  "name": "vty_telnet",
+  "title": "Telnet access (VTY password)",
+  "category": "basics",
+  "device": "any",
+  "keywords": [
+   "telnet",
+   "vty"
+  ],
+  "params": [
+   {
+    "name": "password",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "line vty 0 4",
+   "password {password}",
+   "login",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show running-config | section line vty",
+   "expect": "password"
+  },
+  "undo": [
+   "line vty 0 4",
+   "no password",
+   "no login",
+   "exit"
+  ],
+  "explain": "Allows remote login with a password."
+ },
+ {
+  "name": "ssh",
+  "title": "SSH remote access",
+  "category": "basics",
+  "device": "any",
+  "keywords": [
+   "ssh",
+   "accès distant sécurisé"
+  ],
+  "params": [
+   {
+    "name": "domain",
+    "default": "lab.local",
+    "optional": false
+   },
+   {
+    "name": "user",
+    "default": "admin",
+    "optional": false
+   },
+   {
+    "name": "password",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "ip domain-name {domain}",
+   "username {user} secret {password}",
+   "crypto key generate rsa modulus 1024",
+   "ip ssh version 2",
+   "line vty 0 4",
+   "transport input ssh",
+   "login local",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip ssh",
+   "expect": "SSH Enabled"
+  },
+  "undo": [
+   "no ip ssh version 2"
+  ],
+  "explain": "Encrypted remote access with local users."
+ },
+ {
+  "name": "password_encryption",
+  "title": "Encrypt plain passwords",
+  "category": "basics",
+  "device": "any",
+  "keywords": [
+   "service password-encryption",
+   "chiffrer les mots de passe"
+  ],
+  "params": [],
+  "commands": [
+   "service password-encryption"
+  ],
+  "check": {
+   "cmd": "show running-config | include service password",
+   "expect": "password-encryption"
+  },
+  "undo": [
+   "no service password-encryption"
+  ],
+  "explain": "Masks passwords in the running config."
+ },
+ {
+  "name": "no_domain_lookup",
+  "title": "Disable DNS lookup of typos",
+  "category": "basics",
+  "device": "any",
+  "keywords": [
+   "domain-lookup"
+  ],
+  "params": [],
+  "commands": [
+   "no ip domain-lookup"
+  ],
+  "check": {},
+  "undo": [
+   "ip domain-lookup"
+  ],
+  "explain": "Stops the CLI waiting when a command is mistyped."
+ },
+ {
+  "name": "vlan",
+  "title": "Create a VLAN",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "vlan",
+   "réseau local virtuel"
+  ],
+  "params": [
+   {
+    "name": "id",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "name",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "vlan {id}",
+   "name {name}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show vlan brief",
+   "expect": "{id}\\s+{name}"
+  },
+  "undo": [
+   "no vlan {id}"
+  ],
+  "explain": "Creates a broadcast domain and names it."
+ },
+ {
+  "name": "access_port",
+  "title": "Access port in a VLAN",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "access",
+   "port d'accès",
+   "affecter les ports"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "vlan",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "switchport mode access",
+   "switchport access vlan {vlan}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show vlan brief",
+   "expect": "{interface.short}"
+  },
+  "undo": [
+   "interface {interface}",
+   "no switchport access vlan",
+   "exit"
+  ],
+  "explain": "Puts an end-device port into one VLAN."
+ },
+ {
+  "name": "trunk_port",
+  "title": "Trunk port",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "trunk",
+   "liaison trunk",
+   "dot1q"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "native",
+    "default": "1",
+    "optional": false
+   },
+   {
+    "name": "allowed",
+    "default": "all",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "switchport mode trunk",
+   "switchport trunk native vlan {native}",
+   "switchport trunk allowed vlan {allowed}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show interfaces trunk",
+   "expect": "{interface.short}"
+  },
+  "undo": [
+   "interface {interface}",
+   "no switchport mode trunk",
+   "exit"
+  ],
+  "explain": "Carries several VLANs over one cable using 802.1Q tags."
+ },
+ {
+  "name": "svi",
+  "title": "Switch management IP (SVI)",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "svi",
+   "adresse de gestion",
+   "interface vlan"
+  ],
+  "params": [
+   {
+    "name": "vlan",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "ip",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface vlan {vlan}",
+   "ip address {ip.ip} {ip.mask}",
+   "no shutdown",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip interface brief",
+   "expect": "{ip.ip}"
+  },
+  "undo": [
+   "interface vlan {vlan}",
+   "no ip address",
+   "shutdown",
+   "exit"
+  ],
+  "explain": "Gives the switch an IP so it can be managed remotely."
+ },
+ {
+  "name": "switch_default_gateway",
+  "title": "Switch default gateway",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "default-gateway",
+   "passerelle du switch"
+  ],
+  "params": [
+   {
+    "name": "gateway",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "ip default-gateway {gateway}"
+  ],
+  "check": {
+   "cmd": "show running-config | include default-gateway",
+   "expect": "{gateway}"
+  },
+  "undo": [
+   "no ip default-gateway"
+  ],
+  "explain": "Lets the switch reach other networks."
+ },
+ {
+  "name": "port_security",
+  "title": "Port security",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "port security",
+   "sécurité des ports",
+   "adresse mac"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "max",
+    "default": "1",
+    "optional": false
+   },
+   {
+    "name": "violation",
+    "default": "shutdown",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "switchport mode access",
+   "switchport port-security",
+   "switchport port-security maximum {max}",
+   "switchport port-security mac-address sticky",
+   "switchport port-security violation {violation}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show port-security interface {interface}",
+   "expect": "Enabled"
+  },
+  "undo": [
+   "interface {interface}",
+   "no switchport port-security",
+   "exit"
+  ],
+  "explain": "Limits which MAC addresses may use a port."
+ },
+ {
+  "name": "stp_mode",
+  "title": "Spanning tree mode",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "spanning tree",
+   "stp",
+   "rapid-pvst"
+  ],
+  "params": [
+   {
+    "name": "mode",
+    "default": "rapid-pvst",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "spanning-tree mode {mode}"
+  ],
+  "check": {
+   "cmd": "show spanning-tree summary",
+   "expect": "{mode}"
+  },
+  "undo": [
+   "spanning-tree mode pvst"
+  ],
+  "explain": "Chooses the loop-prevention protocol version."
+ },
+ {
+  "name": "stp_root",
+  "title": "Make this switch the STP root",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "root bridge",
+   "pont racine"
+  ],
+  "params": [
+   {
+    "name": "vlan",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "role",
+    "default": "primary",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "spanning-tree vlan {vlan} root {role}"
+  ],
+  "check": {
+   "cmd": "show spanning-tree vlan {vlan}",
+   "expect": "This bridge is the root"
+  },
+  "undo": [
+   "no spanning-tree vlan {vlan} root"
+  ],
+  "explain": "Forces the root of the spanning tree."
+ },
+ {
+  "name": "portfast_bpduguard",
+  "title": "PortFast + BPDU guard",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "portfast",
+   "bpdu"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "spanning-tree portfast",
+   "spanning-tree bpduguard enable",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show running-config interface {interface}",
+   "expect": "portfast"
+  },
+  "undo": [
+   "interface {interface}",
+   "no spanning-tree portfast",
+   "exit"
+  ],
+  "explain": "Edge ports forward immediately and shut down if a switch appears."
+ },
+ {
+  "name": "etherchannel",
+  "title": "EtherChannel (link aggregation)",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "etherchannel",
+   "agrégation",
+   "port-channel",
+   "lacp"
+  ],
+  "params": [
+   {
+    "name": "range",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "group",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "mode",
+    "default": "active",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface range {range}",
+   "channel-group {group} mode {mode}",
+   "exit",
+   "interface port-channel {group}",
+   "switchport mode trunk",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show etherchannel summary",
+   "expect": "Po{group}"
+  },
+  "undo": [
+   "no interface port-channel {group}"
+  ],
+  "explain": "Bundles several cables into one logical link."
+ },
+ {
+  "name": "vtp",
+  "title": "VTP domain",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "vtp"
+  ],
+  "params": [
+   {
+    "name": "mode",
+    "default": "transparent",
+    "optional": false
+   },
+   {
+    "name": "domain",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "vtp mode {mode}",
+   "vtp domain {domain}"
+  ],
+  "check": {
+   "cmd": "show vtp status",
+   "expect": "{domain}"
+  },
+  "undo": [
+   "vtp mode transparent"
+  ],
+  "explain": "Shares VLAN lists between switches."
+ },
+ {
+  "name": "disable_unused_ports",
+  "title": "Shut down unused ports",
+  "category": "switching",
+  "device": "switch",
+  "keywords": [
+   "ports inutilisés",
+   "unused ports"
+  ],
+  "params": [
+   {
+    "name": "range",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface range {range}",
+   "shutdown",
+   "exit"
+  ],
+  "check": {},
+  "undo": [
+   "interface range {range}",
+   "no shutdown",
+   "exit"
+  ],
+  "explain": "Closes ports nobody uses (security)."
+ },
+ {
+  "name": "static_route",
+  "title": "Static route",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "route statique",
+   "static route",
+   "ip route"
+  ],
+  "params": [
+   {
+    "name": "network",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "next_hop",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "ip route {network.net} {network.mask} {next_hop}"
+  ],
+  "check": {
+   "cmd": "show ip route",
+   "expect": "S\\s+{network.net}"
+  },
+  "undo": [
+   "no ip route {network.net} {network.mask} {next_hop}"
+  ],
+  "explain": "Tells the router where to send traffic for a remote network."
+ },
+ {
+  "name": "default_route",
+  "title": "Default route",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "route par défaut",
+   "default route",
+   "0.0.0.0"
+  ],
+  "params": [
+   {
+    "name": "next_hop",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "ip route 0.0.0.0 0.0.0.0 {next_hop}"
+  ],
+  "check": {
+   "cmd": "show ip route",
+   "expect": "S\\*"
+  },
+  "undo": [
+   "no ip route 0.0.0.0 0.0.0.0 {next_hop}"
+  ],
+  "explain": "Sends everything unknown to one next hop."
+ },
+ {
+  "name": "floating_static",
+  "title": "Floating static route (backup)",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "floating",
+   "route de secours",
+   "distance administrative"
+  ],
+  "params": [
+   {
+    "name": "network",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "next_hop",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "ad",
+    "default": "200",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "ip route {network.net} {network.mask} {next_hop} {ad}"
+  ],
+  "check": {
+   "cmd": "show running-config | include ip route",
+   "expect": "{next_hop} {ad}"
+  },
+  "undo": [
+   "no ip route {network.net} {network.mask} {next_hop} {ad}"
+  ],
+  "explain": "A backup route used only if the main one disappears."
+ },
+ {
+  "name": "rip",
+  "title": "RIP version 2",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "rip"
+  ],
+  "params": [
+   {
+    "name": "networks",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "router rip",
+   "version 2",
+   "no auto-summary",
+   "network {networks[].classful}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip protocols",
+   "expect": "rip"
+  },
+  "undo": [
+   "no router rip"
+  ],
+  "explain": "Simple distance-vector dynamic routing."
+ },
+ {
+  "name": "ospf",
+  "title": "OSPF single area",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "ospf"
+  ],
+  "params": [
+   {
+    "name": "networks",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "process",
+    "default": "1",
+    "optional": false
+   },
+   {
+    "name": "area",
+    "default": "0",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "router ospf {process}",
+   "network {networks[].net} {networks[].wc} area {area}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip protocols",
+   "expect": "ospf {process}"
+  },
+  "undo": [
+   "no router ospf {process}"
+  ],
+  "explain": "Link-state dynamic routing."
+ },
+ {
+  "name": "eigrp",
+  "title": "EIGRP",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "eigrp"
+  ],
+  "params": [
+   {
+    "name": "networks",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "as",
+    "default": "100",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "router eigrp {as}",
+   "no auto-summary",
+   "network {networks[].net} {networks[].wc}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip protocols",
+   "expect": "eigrp {as}"
+  },
+  "undo": [
+   "no router eigrp {as}"
+  ],
+  "explain": "Cisco advanced distance-vector routing."
+ },
+ {
+  "name": "passive_interface",
+  "title": "Passive interface",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "passive"
+  ],
+  "params": [
+   {
+    "name": "router",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "router {router}",
+   "passive-interface {interface}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip protocols",
+   "expect": "Passive"
+  },
+  "undo": [
+   "router {router}",
+   "no passive-interface {interface}",
+   "exit"
+  ],
+  "explain": "Stops routing updates on LAN-facing interfaces."
+ },
+ {
+  "name": "ospf_default_originate",
+  "title": "OSPF default route advertisement",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "default-information"
+  ],
+  "params": [
+   {
+    "name": "process",
+    "default": "1",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "router ospf {process}",
+   "default-information originate",
+   "exit"
+  ],
+  "check": {},
+  "undo": [
+   "router ospf {process}",
+   "no default-information originate",
+   "exit"
+  ],
+  "explain": "Shares a default route with OSPF neighbours."
+ },
+ {
+  "name": "router_on_a_stick",
+  "title": "Inter-VLAN routing (sub-interface)",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "router on a stick",
+   "sous-interface",
+   "routage inter-vlan"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "vlan",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "ip",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "no shutdown",
+   "exit",
+   "interface {interface}.{vlan}",
+   "encapsulation dot1Q {vlan}",
+   "ip address {ip.ip} {ip.mask}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip interface brief",
+   "expect": "{ip.ip}"
+  },
+  "undo": [
+   "no interface {interface}.{vlan}"
+  ],
+  "explain": "One cable, one sub-interface per VLAN, the router joins the VLANs."
+ },
+ {
+  "name": "l3_switch_routing",
+  "title": "Layer 3 switch routing",
+  "category": "routing",
+  "device": "switch",
+  "keywords": [
+   "ip routing",
+   "switch de niveau 3",
+   "multilayer"
+  ],
+  "params": [],
+  "commands": [
+   "ip routing"
+  ],
+  "check": {
+   "cmd": "show running-config | include ip routing",
+   "expect": "ip routing"
+  },
+  "undo": [
+   "no ip routing"
+  ],
+  "explain": "Turns a multilayer switch into a router."
+ },
+ {
+  "name": "loopback",
+  "title": "Loopback interface",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "loopback"
+  ],
+  "params": [
+   {
+    "name": "number",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "ip",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface loopback {number}",
+   "ip address {ip.ip} {ip.mask}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip interface brief",
+   "expect": "{ip.ip}"
+  },
+  "undo": [
+   "no interface loopback {number}"
+  ],
+  "explain": "A virtual interface that is always up."
+ },
+ {
+  "name": "ipv6_routing",
+  "title": "IPv6 routing on",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "ipv6 unicast"
+  ],
+  "params": [],
+  "commands": [
+   "ipv6 unicast-routing"
+  ],
+  "check": {},
+  "undo": [
+   "no ipv6 unicast-routing"
+  ],
+  "explain": "Allows the router to forward IPv6."
+ },
+ {
+  "name": "ipv6_address",
+  "title": "IPv6 address",
+  "category": "routing",
+  "device": "any",
+  "keywords": [
+   "ipv6",
+   "adresse ipv6"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "address",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "ipv6 address {address}",
+   "no shutdown",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ipv6 interface brief",
+   "expect": "{address}"
+  },
+  "undo": [
+   "interface {interface}",
+   "no ipv6 address {address}",
+   "exit"
+  ],
+  "explain": "Sets an IPv6 address on an interface."
+ },
+ {
+  "name": "ipv6_static_route",
+  "title": "IPv6 static route",
+  "category": "routing",
+  "device": "router",
+  "keywords": [
+   "route statique ipv6"
+  ],
+  "params": [
+   {
+    "name": "prefix",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "next_hop",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "ipv6 route {prefix} {next_hop}"
+  ],
+  "check": {
+   "cmd": "show ipv6 route",
+   "expect": "S"
+  },
+  "undo": [
+   "no ipv6 route {prefix} {next_hop}"
+  ],
+  "explain": "Static route for IPv6."
+ },
+ {
+  "name": "dhcp_pool",
+  "title": "DHCP server pool",
+  "category": "services",
+  "device": "router",
+  "keywords": [
+   "dhcp",
+   "pool",
+   "serveur dhcp"
+  ],
+  "params": [
+   {
+    "name": "pool",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "network",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "gateway",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "dns",
+    "default": "8.8.8.8",
+    "optional": false
+   },
+   {
+    "name": "excluded_from",
+    "default": null,
+    "optional": true
+   },
+   {
+    "name": "excluded_to",
+    "default": null,
+    "optional": true
+   }
+  ],
+  "commands": [
+   "ip dhcp excluded-address {excluded_from} {excluded_to}",
+   "ip dhcp pool {pool}",
+   "network {network.net} {network.mask}",
+   "default-router {gateway}",
+   "dns-server {dns}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip dhcp pool",
+   "expect": "{pool}"
+  },
+  "undo": [
+   "no ip dhcp pool {pool}"
+  ],
+  "explain": "Gives addresses automatically to PCs."
+ },
+ {
+  "name": "dhcp_relay",
+  "title": "DHCP relay",
+  "category": "services",
+  "device": "router",
+  "keywords": [
+   "relay",
+   "helper-address"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "helper",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "ip helper-address {helper}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show running-config interface {interface}",
+   "expect": "helper-address {helper}"
+  },
+  "undo": [
+   "interface {interface}",
+   "no ip helper-address {helper}",
+   "exit"
+  ],
+  "explain": "Forwards DHCP requests to a server on another network."
+ },
+ {
+  "name": "ntp",
+  "title": "NTP time server",
+  "category": "services",
+  "device": "any",
+  "keywords": [
+   "ntp",
+   "synchronisation horaire"
+  ],
+  "params": [
+   {
+    "name": "server",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "ntp server {server}"
+  ],
+  "check": {
+   "cmd": "show ntp status",
+   "expect": "{server}"
+  },
+  "undo": [
+   "no ntp server {server}"
+  ],
+  "explain": "Synchronises the clock."
+ },
+ {
+  "name": "syslog",
+  "title": "Syslog server",
+  "category": "services",
+  "device": "any",
+  "keywords": [
+   "syslog",
+   "journalisation"
+  ],
+  "params": [
+   {
+    "name": "host",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "logging host {host}"
+  ],
+  "check": {
+   "cmd": "show logging",
+   "expect": "{host}"
+  },
+  "undo": [
+   "no logging host {host}"
+  ],
+  "explain": "Sends logs to a server."
+ },
+ {
+  "name": "snmp",
+  "title": "SNMP community",
+  "category": "services",
+  "device": "any",
+  "keywords": [
+   "snmp"
+  ],
+  "params": [
+   {
+    "name": "community",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "mode",
+    "default": "ro",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "snmp-server community {community} {mode}"
+  ],
+  "check": {
+   "cmd": "show running-config | include snmp",
+   "expect": "{community}"
+  },
+  "undo": [
+   "no snmp-server community {community}"
+  ],
+  "explain": "Allows network monitoring."
+ },
+ {
+  "name": "cdp_off",
+  "title": "Disable CDP",
+  "category": "services",
+  "device": "any",
+  "keywords": [
+   "cdp"
+  ],
+  "params": [],
+  "commands": [
+   "no cdp run"
+  ],
+  "check": {},
+  "undo": [
+   "cdp run"
+  ],
+  "explain": "Stops advertising device information to neighbours."
+ },
+ {
+  "name": "acl_standard",
+  "title": "Standard ACL line",
+  "category": "security",
+  "device": "router",
+  "keywords": [
+   "acl standard",
+   "liste de contrôle d'accès standard",
+   "access-list"
+  ],
+  "params": [
+   {
+    "name": "number",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "action",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "source",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "access-list {number} {action} {source.net} {source.wc}"
+  ],
+  "check": {
+   "cmd": "show access-lists",
+   "expect": "{number}"
+  },
+  "undo": [
+   "no access-list {number}"
+  ],
+  "explain": "Filters by source address only."
+ },
+ {
+  "name": "acl_extended",
+  "title": "Extended ACL line",
+  "category": "security",
+  "device": "router",
+  "keywords": [
+   "acl étendue",
+   "extended acl",
+   "acl"
+  ],
+  "params": [
+   {
+    "name": "number",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "action",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "protocol",
+    "default": "ip",
+    "optional": false
+   },
+   {
+    "name": "source",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "destination",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "port",
+    "default": null,
+    "optional": true
+   }
+  ],
+  "commands": [
+   "access-list {number} {action} {protocol} {source.net} {source.wc} {destination.net} {destination.wc} {port?}"
+  ],
+  "check": {
+   "cmd": "show access-lists",
+   "expect": "{number}"
+  },
+  "undo": [
+   "no access-list {number}"
+  ],
+  "explain": "Filters by source, destination, protocol and port."
+ },
+ {
+  "name": "acl_apply",
+  "title": "Apply an ACL to an interface",
+  "category": "security",
+  "device": "router",
+  "keywords": [
+   "access-group",
+   "appliquer l'acl"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "number",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "direction",
+    "default": "in",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "ip access-group {number} {direction}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show ip interface {interface}",
+   "expect": "access list is {number}"
+  },
+  "undo": [
+   "interface {interface}",
+   "no ip access-group {number} {direction}",
+   "exit"
+  ],
+  "explain": "Turns the ACL on for one interface and direction."
+ },
+ {
+  "name": "acl_vty",
+  "title": "Restrict remote access with an ACL",
+  "category": "security",
+  "device": "router",
+  "keywords": [
+   "access-class"
+  ],
+  "params": [
+   {
+    "name": "number",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "line vty 0 4",
+   "access-class {number} in",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show running-config | section line vty",
+   "expect": "access-class {number}"
+  },
+  "undo": [
+   "line vty 0 4",
+   "no access-class {number} in",
+   "exit"
+  ],
+  "explain": "Only listed hosts may log in remotely."
+ },
+ {
+  "name": "nat_pat",
+  "title": "NAT overload (PAT)",
+  "category": "security",
+  "device": "router",
+  "keywords": [
+   "nat",
+   "pat",
+   "overload",
+   "traduction d'adresses"
+  ],
+  "params": [
+   {
+    "name": "inside_if",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "outside_if",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "number",
+    "default": "1",
+    "optional": false
+   },
+   {
+    "name": "inside",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {inside_if}",
+   "ip nat inside",
+   "exit",
+   "interface {outside_if}",
+   "ip nat outside",
+   "exit",
+   "access-list {number} permit {inside.net} {inside.wc}",
+   "ip nat inside source list {number} interface {outside_if} overload"
+  ],
+  "check": {
+   "cmd": "show ip nat translations",
+   "expect": "Pro"
+  },
+  "undo": [
+   "no ip nat inside source list {number} interface {outside_if} overload"
+  ],
+  "explain": "Many private hosts share the single address of the outside interface."
+ },
+ {
+  "name": "nat_static",
+  "title": "Static NAT",
+  "category": "security",
+  "device": "router",
+  "keywords": [
+   "nat statique",
+   "static nat"
+  ],
+  "params": [
+   {
+    "name": "inside_if",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "outside_if",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "inside_ip",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "outside_ip",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {inside_if}",
+   "ip nat inside",
+   "exit",
+   "interface {outside_if}",
+   "ip nat outside",
+   "exit",
+   "ip nat inside source static {inside_ip} {outside_ip}"
+  ],
+  "check": {
+   "cmd": "show ip nat translations",
+   "expect": "{outside_ip}"
+  },
+  "undo": [
+   "no ip nat inside source static {inside_ip} {outside_ip}"
+  ],
+  "explain": "One private address always becomes one public address."
+ },
+ {
+  "name": "nat_pool",
+  "title": "Dynamic NAT with a pool",
+  "category": "security",
+  "device": "router",
+  "keywords": [
+   "nat dynamique",
+   "pool nat"
+  ],
+  "params": [
+   {
+    "name": "inside_if",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "outside_if",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "pool",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "start",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "end",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "netmask",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "number",
+    "default": "1",
+    "optional": false
+   },
+   {
+    "name": "inside",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {inside_if}",
+   "ip nat inside",
+   "exit",
+   "interface {outside_if}",
+   "ip nat outside",
+   "exit",
+   "ip nat pool {pool} {start} {end} netmask {netmask}",
+   "access-list {number} permit {inside.net} {inside.wc}",
+   "ip nat inside source list {number} pool {pool}"
+  ],
+  "check": {
+   "cmd": "show ip nat statistics",
+   "expect": "{pool}"
+  },
+  "undo": [
+   "no ip nat inside source list {number} pool {pool}"
+  ],
+  "explain": "Private hosts take public addresses from a pool."
+ },
+ {
+  "name": "hsrp",
+  "title": "HSRP first-hop redundancy",
+  "category": "security",
+  "device": "router",
+  "keywords": [
+   "hsrp",
+   "redondance de passerelle"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "group",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "virtual_ip",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "priority",
+    "default": "100",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "standby {group} ip {virtual_ip}",
+   "standby {group} priority {priority}",
+   "standby {group} preempt",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show standby brief",
+   "expect": "{virtual_ip}"
+  },
+  "undo": [
+   "interface {interface}",
+   "no standby {group}",
+   "exit"
+  ],
+  "explain": "Two routers share one virtual gateway address."
+ },
+ {
+  "name": "ppp",
+  "title": "PPP encapsulation",
+  "category": "wan",
+  "device": "router",
+  "keywords": [
+   "ppp"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "encapsulation ppp",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show interfaces {interface}",
+   "expect": "PPP"
+  },
+  "undo": [
+   "interface {interface}",
+   "encapsulation hdlc",
+   "exit"
+  ],
+  "explain": "Layer 2 protocol for serial links."
+ },
+ {
+  "name": "ppp_chap",
+  "title": "PPP with CHAP",
+  "category": "wan",
+  "device": "router",
+  "keywords": [
+   "chap"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "remote",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "password",
+    "default": null,
+    "optional": false
+   }
+  ],
+  "commands": [
+   "username {remote} password {password}",
+   "interface {interface}",
+   "encapsulation ppp",
+   "ppp authentication chap",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show interfaces {interface}",
+   "expect": "PPP"
+  },
+  "undo": [
+   "interface {interface}",
+   "no ppp authentication chap",
+   "exit"
+  ],
+  "explain": "Both ends prove their identity with a shared secret."
+ },
+ {
+  "name": "serial_clock",
+  "title": "Serial clock rate (DCE end)",
+  "category": "wan",
+  "device": "router",
+  "keywords": [
+   "clock rate",
+   "dce"
+  ],
+  "params": [
+   {
+    "name": "interface",
+    "default": null,
+    "optional": false
+   },
+   {
+    "name": "rate",
+    "default": "64000",
+    "optional": false
+   }
+  ],
+  "commands": [
+   "interface {interface}",
+   "clock rate {rate}",
+   "exit"
+  ],
+  "check": {
+   "cmd": "show controllers {interface}",
+   "expect": "DCE"
+  },
+  "undo": [
+   "interface {interface}",
+   "no clock rate",
+   "exit"
+  ],
+  "explain": "The DCE end sets the speed of the serial link."
+ }
+]

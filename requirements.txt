@@ -1,0 +1,15 @@
+langchain-openai
+langchain-core
+pydantic>=2
+python-dotenv
+rich
+PySide6>=6.6
+pymupdf
+python-docx
+pyautogui
+pygetwindow
+pyperclip
+mss
+numpy
+pillow
+rapidocr-onnxruntime
