@@ -1,51 +1,178 @@
-# NetPilot
+<div align="center">
 
-NetPilot is a Windows desktop assistant for building and checking Cisco Packet Tracer labs. It reads lab documents, creates a structured network plan, runs build steps through PTBuilder, and verifies results using screen inspection and Packet Tracer commands.
+# 🛰️ NetPilot
+
+**AI assistant that builds and verifies Cisco Packet Tracer labs for you**
+
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2B-0078D6?logo=windows)
+![Python](https://img.shields.io/badge/python-3.10--3.12-3776AB?logo=python&logoColor=white)
+![Packet Tracer](https://img.shields.io/badge/Packet%20Tracer-8.2.x-1BA0D7)
+![AI](https://img.shields.io/badge/AI-Gemini%20%7C%20Groq%20%7C%20OpenRouter%20%7C%20Ollama-8A2BE2)
+
+<!-- Add a screenshot or demo GIF here:
+![NetPilot demo](docs/demo.gif) -->
+
+</div>
+
+---
+
+## Overview
+
+NetPilot is a Windows desktop assistant that turns a lab description into a working Packet Tracer topology. Give it a PDF, Word, text, or JSON lab file (or just describe the network in chat) and it will:
+
+1. **Read** the lab document
+2. **Plan**: generate a structured network plan you can review
+3. **Build**: run each step through PTBuilder
+4. **Verify**: check the result using screen inspection and Packet Tracer commands
+
+## Features
+
+- 💬 **Chat-driven labs**: describe a network in plain language or attach a lab file
+- 📄 **Document parsing**: PDF, Word, text, and JSON inputs
+- 🗺️ **Reviewable plans**: approve the plan before anything is built
+- 🎛️ **Execution control**: Pause, Step, Stop, and Resume plan
+- 🎓 **Learning mode**: confirm every build step one by one
+- ✅ **Verification**: screen OCR and Packet Tracer commands, plus connectivity checks
+- 📊 **Reports and diagrams**: save lab state and generate reports
+- 🔌 **Multiple AI providers**: Gemini, Groq, OpenRouter, or fully local with Ollama
+- 📴 **Offline mode**: rule-based commands with no external AI requests
+
+## How it works
+
+```
+Lab file / chat  →  Parser  →  Planner  →  Plan review  →  Executor (PTBuilder)  →  Verifier (OCR + PT commands)  →  Report
+```
 
 ## Requirements
 
-- Windows 10 or later
-- Python 3.10–3.12 (64-bit; Python 3.11 recommended)
-- Cisco Packet Tracer 8.2.x
-- PTBuilder installed in Packet Tracer
-- An API key for a supported AI provider, unless using Ollama or offline mode
+| Requirement | Details |
+|---|---|
+| OS | Windows 10 or later |
+| Python | 3.10–3.12, 64-bit (3.11 recommended) |
+| Cisco Packet Tracer | 8.2.x |
+| PTBuilder | Installed in Packet Tracer (see below) |
+| AI provider | An API key, unless using Ollama or offline mode |
 
-To install PTBuilder, open Packet Tracer and go to **Extensions > Scripting > Configure PT Script Modules**. Add the PTBuilder `.pts` module, then restart Packet Tracer. Windows display scaling at 100% is recommended for screen-based controls.
+> 💡 Set Windows display scaling to **100%** for reliable screen-based controls.
 
-## Setup
+### Installing PTBuilder
 
-1. Clone or download this repository.
-2. Run `setup.bat` to create the virtual environment and install dependencies.
-3. Copy `.env.example` to `.env` and add a provider API key.
-4. Open Packet Tracer and run `run.bat`.
+1. Open Packet Tracer.
+2. Go to **Extensions → Scripting → Configure PT Script Modules**.
+3. Add the PTBuilder `.pts` module.
+4. Restart Packet Tracer.
 
-To use the command-line interface, run `run.bat --cli`.
+## Quick start
+
+```bash
+git clone https://github.com/OUSSAMA-GATTAOUI/NetPilot----AI-assistant-for-packet-tracer.git
+cd NetPilot----AI-assistant-for-packet-tracer
+
+setup.bat                 # creates the virtual environment and installs dependencies
+copy .env.example .env    # then add your provider API key in .env
+run.bat                   # start Packet Tracer first, then launch NetPilot
+```
+
+To use the command-line interface instead of the desktop UI:
+
+```bash
+run.bat --cli
+```
 
 ## Configuration
 
-Set `PROVIDER` to `gemini` (default), `groq`, `openrouter`, or `ollama`. Add the matching key as `GEMINI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY`. For Ollama, start its local server and set `AGENT_MODEL` and `PLANNER_MODEL` to installed model names.
+All settings live in `.env`.
 
-`AGENT_MODEL` and `PLANNER_MODEL` select the models for tool execution and document planning. `MODEL_POOL` can contain comma-separated model names or `provider:model` entries for fallback. Set `OFFLINE=1` to prevent external AI requests, `PARSER=0` to disable local document parsing, or `EVIDENCE=0` to skip extra report evidence captures.
+### Provider
 
-To create the optional Ollama model configured by this project, run `ollama create netpilot-qwen -f Modelfile.netpilot`, then set both model variables to `netpilot-qwen`.
+| Variable | Description |
+|---|---|
+| `PROVIDER` | `gemini` (default), `groq`, `openrouter`, or `ollama` |
+| `GEMINI_API_KEY` | Key for Gemini |
+| `GROQ_API_KEY` | Key for Groq |
+| `OPENROUTER_API_KEY` | Key for OpenRouter |
+
+### Models
+
+| Variable | Description |
+|---|---|
+| `AGENT_MODEL` | Model used for tool execution |
+| `PLANNER_MODEL` | Model used for document planning |
+| `MODEL_POOL` | Comma-separated fallback models; entries can be `model` or `provider:model` |
+
+### Options
+
+| Variable | Effect |
+|---|---|
+| `OFFLINE=1` | Blocks all external AI requests |
+| `PARSER=0` | Disables local document parsing |
+| `EVIDENCE=0` | Skips extra evidence captures for reports |
+
+### Using Ollama (local models)
+
+1. Start the Ollama local server.
+2. Set `PROVIDER=ollama`.
+3. Set `AGENT_MODEL` and `PLANNER_MODEL` to installed model names.
+
+Optional: create the model configured by this project, then set both variables to `netpilot-qwen`:
+
+```bash
+ollama create netpilot-qwen -f Modelfile.netpilot
+```
 
 ## Using the app
 
-- Describe a network in chat or attach a PDF, Word, text, or JSON lab file.
-- Review the plan before building and use **Pause**, **Step**, **Stop**, or **Resume plan** to control execution.
-- Enable **Learning mode** to confirm each build step.
-- Use **Offline mode** for supported rule-based commands without AI requests.
-- Use **Test vision** and **Dock windows side by side** to prepare Packet Tracer.
+1. Describe a network in chat, or attach a PDF, Word, text, or JSON lab file.
+2. Review the generated plan.
+3. Run it, and use **Pause**, **Step**, **Stop**, or **Resume plan** to stay in control.
 
-The app can save lab state, generate diagrams and reports, and run connectivity checks. Verification depends on screen OCR and Packet Tracer behavior, so keep Packet Tracer visible and avoid moving the mouse during automated actions. Device command automation can vary by Packet Tracer version.
+Useful tools:
+
+- **Learning mode**: confirm each build step
+- **Offline mode**: rule-based commands only, no AI requests
+- **Test vision**: check that NetPilot can read the Packet Tracer window
+- **Dock windows side by side**: arrange NetPilot and Packet Tracer for you
+
+## Tips and limitations
+
+- Keep Packet Tracer **visible** and **don't move the mouse** during automated actions.
+- Verification relies on screen OCR and Packet Tracer behavior, so results can vary.
+- Device command automation can differ between Packet Tracer versions; 8.2.x is the target.
+
+## Troubleshooting
+
+| Problem | What to try |
+|---|---|
+| NetPilot can't see Packet Tracer | Run **Test vision**, dock the windows, set display scaling to 100% |
+| PTBuilder actions do nothing | Confirm the `.pts` module is added and Packet Tracer was restarted |
+| AI errors or rate limits | Check your API key, or add fallbacks in `MODEL_POOL` |
+| No internet or no key | Use Ollama or set `OFFLINE=1` |
+| Setup fails | Check you're on 64-bit Python 3.10–3.12 |
 
 ## Project layout
 
-- `main.py`, `ui.py`: desktop and command-line entry points
-- `netpilot/`: planning, parsing, templates, execution, Packet Tracer integration, verification, and reporting
-- `netpilot/recipes.json`: reusable network configuration recipes
-- `requirements.txt`: Python dependencies
-- `setup.bat`, `run.bat`: Windows setup and launch scripts
-- `.env.example`: sample configuration with no credentials
+```
+.
+├── main.py, ui.py          # Desktop and CLI entry points
+├── netpilot/               # Planning, parsing, templates, execution,
+│                           # Packet Tracer integration, verification, reporting
+│   └── recipes.json        # Reusable network configuration recipes
+├── requirements.txt        # Python dependencies
+├── setup.bat, run.bat      # Windows setup and launch scripts
+├── Modelfile.netpilot      # Optional Ollama model definition
+└── .env.example            # Sample configuration (no credentials)
+```
 
-Runtime state and generated files are written under `workspace/` and are excluded from Git.
+Runtime state and generated files are written to `workspace/` and are excluded from Git.
+
+## Security
+
+Never commit your `.env` file. Only `.env.example` (no credentials) belongs in the repository.
+
+## License
+
+<!-- Add your license, e.g. MIT -->
+
+## Author
+
+Built by [Oussama Gattaoui](https://github.com/OUSSAMA-GATTAOUI).
