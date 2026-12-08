@@ -9,9 +9,6 @@
 ![Packet Tracer](https://img.shields.io/badge/Packet%20Tracer-8.2.x-1BA0D7)
 ![AI](https://img.shields.io/badge/AI-Gemini%20%7C%20Groq%20%7C%20OpenRouter%20%7C%20Ollama-8A2BE2)
 
-<!-- Add a screenshot or demo GIF here:
-![NetPilot demo](docs/demo.gif) -->
-
 </div>
 
 ---
@@ -22,7 +19,7 @@ NetPilot is a Windows desktop assistant that turns a lab description into a work
 
 1. **Read** the lab document
 2. **Plan**: generate a structured network plan you can review
-3. **Build**: run each step through PTBuilder
+3. **Build**: run each step through [PTBuilder](https://github.com/kimmknight/PTBuilder)
 4. **Verify**: check the result using screen inspection and Packet Tracer commands
 
 ## Features
@@ -50,17 +47,20 @@ Lab file / chat  →  Parser  →  Planner  →  Plan review  →  Executor (PTB
 | OS | Windows 10 or later |
 | Python | 3.10–3.12, 64-bit (3.11 recommended) |
 | Cisco Packet Tracer | 8.2.x |
-| PTBuilder | Installed in Packet Tracer (see below) |
+| PTBuilder | [PTBuilder](https://github.com/kimmknight/PTBuilder) installed in Packet Tracer (see below) |
 | AI provider | An API key, unless using Ollama or offline mode |
 
 > 💡 Set Windows display scaling to **100%** for reliable screen-based controls.
 
 ### Installing PTBuilder
 
-1. Open Packet Tracer.
-2. Go to **Extensions → Scripting → Configure PT Script Modules**.
-3. Add the PTBuilder `.pts` module.
-4. Restart Packet Tracer.
+NetPilot relies on [PTBuilder](https://github.com/kimmknight/PTBuilder), a Packet Tracer extension by [@kimmknight](https://github.com/kimmknight) that lets scripts create networks.
+
+1. Download the `Builder.pts` module from the [PTBuilder repository](https://github.com/kimmknight/PTBuilder).
+2. Open Packet Tracer.
+3. Go to **Extensions → Scripting → Configure PT Script Modules**.
+4. Add the downloaded `.pts` file.
+5. Restart Packet Tracer.
 
 ## Quick start
 
@@ -168,6 +168,10 @@ Runtime state and generated files are written to `workspace/` and are excluded f
 ## Security
 
 Never commit your `.env` file. Only `.env.example` (no credentials) belongs in the repository.
+
+## Acknowledgments
+
+- [PTBuilder](https://github.com/kimmknight/PTBuilder) by Kim Knight, the Packet Tracer extension that makes scripted topology creation possible.
 
 ## License
 
